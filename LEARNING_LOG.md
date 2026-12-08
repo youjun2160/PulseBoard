@@ -9,15 +9,15 @@
 ## 当前状态
 
 - 最近更新：2026-12-08
-- 阶段：v1 / W0（骨架进行中，段 1/4、2a、2b 完成；2b 的 CI 绿勾待推送确认）
-- 状态：待确认
-- 上次停在哪：段 2b 已提交（本地 `main` 领先 `origin/main` **3 个提交**），pre-commit 三条钩子本地全过；**CI 一次都没真跑过**，需你 `git push` 后看绿勾
+- 阶段：v1 / W0（骨架进行中，段 1/4、2a、2b 已完成）
+- 状态：进行中
+- 上次停在哪：段 2b 完成——4 个提交已推到 `origin/main`，GitHub Actions 运行通过（你复验）
 - 下一步：
-  1. 你执行 `git push origin main`，把 Actions 结果贴回来（我在沙箱里推不了：`SEC_E_NO_CREDENTIALS`）
-  2. 段 3：settings + structlog + `/healthz` `/readyz` `/metrics`
-  3. 段 4：compose（pg/redis/nginx）+ 空 api 跑起来
+  1. 段 3：settings + structlog + `/healthz` `/readyz` `/metrics`
+  2. 段 4：compose（pg/redis/nginx）+ 空 api 跑起来
+  3. 段 5：读 3 个参考项目，写 `docs/refs.md`
 - 待我确认：无
-- 已通过的证据：`pre-commit run --all-files` → 3 条 `Passed`（exit 0）；`pre-commit validate-config` → exit 0；`ci.yml` 经 pyyaml 解析 → 7 个 step；故意放含 `F841` 的文件 → `ruff-check Failed`、exit 1（闸门有效）；**CI 实跑：未验证**
+- 已通过的证据：**CI 绿勾（2026-12-08 你复验）**；`pre-commit run --all-files` → 3 条 `Passed`；故意放含 `F841` 的文件 → `ruff-check Failed`、exit 1；`ci.yml` 经 pyyaml 解析 → 7 个 step；`pre-commit validate-config` → exit 0
 
 ---
 
@@ -27,6 +27,7 @@
 - 工作目录：`D:\code\xiangmu\zonghe`
 - 远程仓库：`https://github.com/youjun2160/PulseBoard.git`（main）
 - 推送方式：**HTTPS**（2026-12-08 确认；`git remote -v` 已是 https，不涉及 SSH 密钥）
+- 仓库可见性：**私有**（未认证的 GitHub API 返回 404，所以 AI 侧无法独立核验 Actions 结果，只能采信你的观察）
 - 文档：
   - `PROJECT_PLAN.md` — 技术方案 v3（计划以此为准）
   - `BUSINESS_SPEC.md` — 业务功能规格
@@ -144,7 +145,7 @@
 - [ ] 把评审原文归档到 `docs/reviews/`（面试可讲）
 - [x] **W0-段1**：项目骨架与依赖（uv 3.12 + ruff/mypy 通过）
 - [x] **W0-段2a**：README + 第一个测试（2026-12-08 你复验通过）
-- [x] **W0-段2b**：pre-commit + CI（本地验证通过；CI 绿勾待推送确认）
+- [x] **W0-段2b**：pre-commit + CI（本地验证通过；2026-12-08 你复验 Actions 绿勾）
 - [ ] **W0-段3**：settings + structlog + `/healthz` `/readyz` `/metrics`
 - [ ] **W0-段4**：compose（pg/redis/nginx）+ 空 api 跑起来
 - [ ] **W0-段5**：读 3 个参考项目，写 `docs/refs.md`
@@ -170,7 +171,7 @@
 
 | 证据 | 文件 | 状态 |
 |------|------|------|
-| W0 骨架就绪 | `pyproject.toml` + `uv.lock` | **已完成（段1）** |
+| W0 骨架就绪 | `pyproject.toml` + `uv.lock` + `.github/workflows/ci.yml` | **已完成（段 1 / 2a / 2b，CI 绿）** |
 | E1 通知不丢/重复无副作用 | `docs/benchmarks.md` | 未开始 |
 | E2 断线回放不跳号 | `tests/` + `docs/benchmarks.md` | 未开始 |
 | E3 loop lag 对比 | `docs/benchmarks.md` | 未开始 |
