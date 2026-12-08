@@ -1,0 +1,36 @@
+# 提交前门禁：三条钩子 = 你手跑的三条命令，只是时机提前到 commit。
+#
+# 为什么用 repo: local 而不是官方的 ruff-pre-commit / mirrors-mypy：
+#   1. 版本已经由 pyproject.toml + uv.lock 锁定，再引外部仓库等于把同一件事钉两遍，
+#      两份版本还可能互相矛盾；
+#   2. 外部仓库钩子首次运行要联网克隆，离线就提交不了；
+#   3. `uv run` 保证用的是本项目 .venv 里的工具，不会在临时环境里另装一份 mypy
+#      （那样 mypy 看不见 fastapi/pydantic 这些依赖，段 3 起会失效）。
+#
+# 代价：每条钩子多一次 `uv run` 启动（几十毫秒到几百毫秒）；改了 pyproject.toml
+# 后第一次提交会先同步环境。
+
+default_install_hook_types: [pre-commit]
+
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check（静态检查，能自动修的自动修）
+        entry: uv run ruff check --fix --force-exclude
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+
+      - id: ruff-format
+        name: ruff format（统一格式）
+        entry: uv run ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+
+      - id: mypy
+        name: mypy（类型检查，范围由 pyproject 的 files=src 决定）
+        entry: uv run mypy
+        language: system
+        pass_filenames: false
+        files: ^src/

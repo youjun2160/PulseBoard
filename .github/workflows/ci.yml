@@ -1,0 +1,46 @@
+name: CI
+
+# 为什么 push 只监听 main、PR 全监听：
+#   push 到功能分支时不必跑两遍（PR 已经跑过一次）；main 必须每次都验证，
+#   因为它是部署来源。
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# 同一个分支连续推送时，取消上一轮还在跑的任务，省额度也省等待。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: ruff + mypy + pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7.0.1
+
+      # setup-uv 只装 uv 本身；Python 3.12 由 `uv sync` 按 .python-version 自动下载，
+      # 所以这里不需要 actions/setup-python。
+      - name: 安装 uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      # --locked：uv.lock 与 pyproject.toml 不一致时直接失败，而不是悄悄重算。
+      - name: 按 uv.lock 精确安装依赖
+        run: uv sync --locked
+
+      - name: 静态检查（ruff）
+        run: uv run ruff check .
+
+      - name: 格式检查（ruff format）
+        run: uv run ruff format --check src tests
+
+      - name: 类型检查（mypy）
+        run: uv run mypy src
+
+      - name: 单元测试（pytest）
+        run: uv run pytest
