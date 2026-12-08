@@ -9,15 +9,15 @@
 ## 当前状态
 
 - 最近更新：2026-12-08
-- 阶段：v1 / W0（骨架进行中，段 1/4、2a、2b 已完成）
+- 阶段：v1 / W0（段 1/4、2a、2b、3a 已完成）
 - 状态：进行中
-- 上次停在哪：段 2b 完成——4 个提交已推到 `origin/main`，GitHub Actions 运行通过（你复验）
+- 上次停在哪：段 3a 配置层完成——配置可从 `PB_*` 环境变量覆盖、DSN 写错立刻失败、4 个测试通过
 - 下一步：
-  1. 段 3：settings + structlog + `/healthz` `/readyz` `/metrics`
-  2. 段 4：compose（pg/redis/nginx）+ 空 api 跑起来
-  3. 段 5：读 3 个参考项目，写 `docs/refs.md`
+  1. 段 3b：structlog 结构化日志 + request_id 贯穿
+  2. 段 3c：FastAPI 应用骨架 + `/healthz`
+  3. 段 3d：`/readyz` + `/metrics`
 - 待我确认：无
-- 已通过的证据：**CI 绿勾（2026-12-08 你复验）**；`pre-commit run --all-files` → 3 条 `Passed`；故意放含 `F841` 的文件 → `ruff-check Failed`、exit 1；`ci.yml` 经 pyyaml 解析 → 7 个 step；`pre-commit validate-config` → exit 0
+- 已通过的证据：`pytest` → `4 passed`；`ruff check .` → `All checks passed!`；`mypy src` → 3 个源文件无问题；`pre-commit run --all-files` → 3 条 `Passed`（连跑两次一致）；默认配置 JSON 输出符合预期；`PB_DATABASE_URL=nonsense` → `ValidationError(url_parsing)`；GitHub Actions run #1 `conclusion: success`（AI 侧经 API 独立核验，16 秒）
 
 ---
 
@@ -134,6 +134,9 @@
 | 2026-12-08 | 显式设 `asyncio_default_fixture_loop_scope = "function"` | pytest-asyncio 1.5 不设会告警，且未来默认值会变 | 若 W1 要 session 级 engine fixture，需改成 `"session"` 保持同一事件循环 |
 | 2026-12-08 | commit 说明用中文（保留 `feat:` / `fix:` 英文类型前缀） | 我要能一眼读懂提交历史，与日志正文保持一致 | 无 |
 | 2026-12-08 | pre-commit 用 `repo: local` + `uv run`，不引 ruff-pre-commit / mirrors-mypy | 版本已由 `uv.lock` 唯一锁定，外部仓库会重复钉版本；且 mypy 必须在装了项目依赖的环境里跑，否则段 3 之后看不见 fastapi | 每条钩子多一次 uv 启动；首次运行略慢 |
+| 2026-12-08 | ruff 关闭 `RUF001/002/003` | 这三条查"易混淆字符/标点"，本意防同形字攻击；中文注释里的全角标点被误判 | 失去同形字提示；单人项目可接受 |
+| 2026-12-08 | pre-commit 钩子改用 `uv run --no-sync` | 提交时绝不能触发依赖安装或重建：离线会失败，且"提交顺手重装依赖"是意外副作用 | 依赖没 `uv sync` 时钩子报"找不到模块"，需先同步 |
+| 2026-12-08 | DSN 默认值写成模块常量而非字符串字面量 | mypy strict 下 `default=` 的字面量类型是 `str`，与 `PostgresDsn` 字段不兼容 | 无 |
 
 ---
 
@@ -146,7 +149,10 @@
 - [x] **W0-段1**：项目骨架与依赖（uv 3.12 + ruff/mypy 通过）
 - [x] **W0-段2a**：README + 第一个测试（2026-12-08 你复验通过）
 - [x] **W0-段2b**：pre-commit + CI（本地验证通过；2026-12-08 你复验 Actions 绿勾）
-- [ ] **W0-段3**：settings + structlog + `/healthz` `/readyz` `/metrics`
+- [x] **W0-段3a**：配置层（pydantic-settings + `.env.example` + 3 个测试）
+- [ ] **W0-段3b**：structlog 结构化日志 + request_id
+- [ ] **W0-段3c**：FastAPI 应用骨架 + `/healthz`
+- [ ] **W0-段3d**：`/readyz` + `/metrics`
 - [ ] **W0-段4**：compose（pg/redis/nginx）+ 空 api 跑起来
 - [ ] **W0-段5**：读 3 个参考项目，写 `docs/refs.md`
 - [ ] W2 并发测试设计（先写能失败的测试）

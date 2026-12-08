@@ -43,6 +43,10 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "ASYNC", "SIM", "RUF"]
+# RUF001/2/3 报的是"疑似同形字/易混淆标点"，本意是防恶意代码用希腊字母冒充英文字母。
+# 本项目的注释与文档字符串用中文，全角标点（：，；（））是正常写法，不是混淆。
+# 关掉这三条，代价是失去对真同形字攻击的提示——我们只有一个作者，可以接受。
+ignore = ["RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["pulseboard"]
