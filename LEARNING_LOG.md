@@ -9,15 +9,15 @@
 ## 当前状态
 
 - 最近更新：2026-12-08
-- 阶段：v1 / W0（骨架进行中，段 1/4 完成）
+- 阶段：v1 / W0（骨架进行中，段 1/4 + 2a 完成）
 - 状态：进行中
-- 上次停在哪：段 1（项目骨架与依赖）完成并验证；`uv sync` 装好 64 个包，Python 3.12.13
+- 上次停在哪：段 2a（README + 第一个测试）**已由你复验通过**，四项检查全绿
 - 下一步：
-  1. 段 2：README + 第一个测试 + pre-commit + CI 工作流
+  1. 段 2b：pre-commit + GitHub Actions CI（需你把仓库推到 GitHub 才看得到绿勾）
   2. 段 3：settings + structlog + `/healthz` `/readyz` `/metrics`
   3. 段 4：compose（pg/redis/nginx）+ 空 api 跑起来
 - 待我确认：无
-- 已通过的证据：`uv sync` → Installed 64 packages；`python -c` → `3.12.13 0.0.1`；`ruff check` → All checks passed；`mypy src` → Success
+- 已通过的证据：你本机复验 2026-12-08 09:48 —— `pytest` → `1 passed in 0.02s`；`ruff check .` → `All checks passed!`；`ruff format --check src tests` → `2 files already formatted`；`mypy src` → `Success`；与我侧输出一致。另：故意改版本号 → `1 failed`，还原 → `1 passed`（测试非空壳）
 
 ---
 
@@ -26,6 +26,7 @@
 - 项目名：PulseBoard（实时协作任务台）
 - 工作目录：`D:\code\xiangmu\zonghe`
 - 远程仓库：`https://github.com/youjun2160/PulseBoard.git`（main）
+- 推送方式：**HTTPS**（2026-12-08 确认；`git remote -v` 已是 https，不涉及 SSH 密钥）
 - 文档：
   - `PROJECT_PLAN.md` — 技术方案 v3（计划以此为准）
   - `BUSINESS_SPEC.md` — 业务功能规格
@@ -123,17 +124,20 @@
 | 2026-12-08 | v1 收敛为 8–10 周核心闭环 | 评审第 7 条 | 砍掉 WS/搜索/拆服务 |
 | 2026-12-08 | 教学方式：AI 分段给正确代码 | 我的学习偏好：先看正确实现再理解 | 我要负责运行、理解、提问，不能只看 |
 | 2026-12-08 | 依赖按需加：`sse-starlette` / `orjson` / `testcontainers` / `types-redis` 暂不装 | 少装一个包，就少一个排查变量 | 用到时 `uv add`，几秒钟 |
+| 2026-12-08 | pytest 关缓存插件（`-p no:cacheprovider`） | 本机沙箱下 pytest 建的目录对后续调用不可读，每次运行留下一块删不掉的 `pytest-cache-files-*` 并告警 | 失去 `--lf` / `--ff` / `--stepwise`；换干净环境可去掉此开关 |
+| 2026-12-08 | 显式设 `asyncio_default_fixture_loop_scope = "function"` | pytest-asyncio 1.5 不设会告警，且未来默认值会变 | 若 W1 要 session 级 engine fixture，需改成 `"session"` 保持同一事件循环 |
 
 ---
 
 ## 待办
 
-- [ ] 首次 git commit（6 个文件待提交）
+- [x] 首次 git commit（已完成：`a0905ab first commit` + `7f8c66f chore: bootstrap project skeleton`）
 - [ ] 确认开发机内存
 - [ ] 确认 v1 8–10 周是否接受
 - [ ] 把评审原文归档到 `docs/reviews/`（面试可讲）
 - [x] **W0-段1**：项目骨架与依赖（uv 3.12 + ruff/mypy 通过）
-- [ ] **W0-段2**：README + 第一个测试 + pre-commit + CI
+- [x] **W0-段2a**：README + 第一个测试（2026-12-08 你复验通过）
+- [ ] **W0-段2b**：pre-commit + GitHub Actions CI
 - [ ] **W0-段3**：settings + structlog + `/healthz` `/readyz` `/metrics`
 - [ ] **W0-段4**：compose（pg/redis/nginx）+ 空 api 跑起来
 - [ ] **W0-段5**：读 3 个参考项目，写 `docs/refs.md`

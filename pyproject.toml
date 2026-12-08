@@ -56,4 +56,13 @@ files = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
-addopts = "-q --strict-markers"
+# pytest-asyncio 1.5 warns unless this is set explicitly; "function" is its future
+# default and gives each test a fresh loop. Revisit at W1 if a session-scoped engine
+# fixture has to be shared across tests (that needs loop_scope = "session").
+asyncio_default_fixture_loop_scope = "function"
+# `-p no:cacheprovider`: this machine's sandbox makes the directories pytest creates
+# unreadable to later invocations, so its atomic cache refresh always leaves an
+# undeletable "pytest-cache-files-*" directory behind and prints a warning on every
+# run. The cache only buys `--lf` / `--ff` / `--stepwise`, which this project does not
+# rely on. Drop this flag if the environment ever stops doing that.
+addopts = "-q --strict-markers -p no:cacheprovider"
