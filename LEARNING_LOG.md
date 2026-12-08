@@ -126,6 +126,8 @@
 | 2026-12-08 | 依赖按需加：`sse-starlette` / `orjson` / `testcontainers` / `types-redis` 暂不装 | 少装一个包，就少一个排查变量 | 用到时 `uv add`，几秒钟 |
 | 2026-12-08 | pytest 关缓存插件（`-p no:cacheprovider`） | 本机沙箱下 pytest 建的目录对后续调用不可读，每次运行留下一块删不掉的 `pytest-cache-files-*` 并告警 | 失去 `--lf` / `--ff` / `--stepwise`；换干净环境可去掉此开关 |
 | 2026-12-08 | 显式设 `asyncio_default_fixture_loop_scope = "function"` | pytest-asyncio 1.5 不设会告警，且未来默认值会变 | 若 W1 要 session 级 engine fixture，需改成 `"session"` 保持同一事件循环 |
+| 2026-12-08 | commit 说明用中文（保留 `feat:` / `fix:` 英文类型前缀） | 我要能一眼读懂提交历史，与日志正文保持一致 | 无 |
+| 2026-12-08 | pre-commit 用 `repo: local` + `uv run`，不引 ruff-pre-commit / mirrors-mypy | 版本已由 `uv.lock` 唯一锁定，外部仓库会重复钉版本；且 mypy 必须在装了项目依赖的环境里跑，否则段 3 之后看不见 fastapi | 每条钩子多一次 uv 启动；首次运行略慢 |
 
 ---
 
