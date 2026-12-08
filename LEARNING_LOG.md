@@ -9,15 +9,15 @@
 ## 当前状态
 
 - 最近更新：2026-12-08
-- 阶段：v1 / W0（尚未开工）
-- 状态：待确认
-- 上次停在哪：完成 v3 规划与外部评审修正，**尚未写任何代码**
+- 阶段：v1 / W0（骨架进行中，段 1/4 完成）
+- 状态：进行中
+- 上次停在哪：段 1（项目骨架与依赖）完成并验证；`uv sync` 装好 64 个包，Python 3.12.13
 - 下一步：
-  1. 确认三个待定项（内存 / 工期 / 评审归档）
-  2. 拆 W0 五件事的执行顺序
-  3. 起骨架（compose + 健康检查 + CI）
-- 待我确认：开发机内存多少（决定 P2 能否本地跑 Kafka+ES）
-- 已通过的证据：无（尚无代码，所有技术结论均为设计推断，未验证）
+  1. 段 2：README + 第一个测试 + pre-commit + CI 工作流
+  2. 段 3：settings + structlog + `/healthz` `/readyz` `/metrics`
+  3. 段 4：compose（pg/redis/nginx）+ 空 api 跑起来
+- 待我确认：无
+- 已通过的证据：`uv sync` → Installed 64 packages；`python -c` → `3.12.13 0.0.1`；`ruff check` → All checks passed；`mypy src` → Success
 
 ---
 
@@ -25,13 +25,16 @@
 
 - 项目名：PulseBoard（实时协作任务台）
 - 工作目录：`D:\code\xiangmu\zonghe`
+- 远程仓库：`https://github.com/youjun2160/PulseBoard.git`（main）
 - 文档：
   - `PROJECT_PLAN.md` — 技术方案 v3（计划以此为准）
   - `BUSINESS_SPEC.md` — 业务功能规格
   - `COACHING_CONTRACT.md` — 教学约定
 - v1 技术栈：Python 3.12 / FastAPI / SQLAlchemy 2 async / asyncpg / Alembic / PostgreSQL 16 / Redis 7（Streams、Pub/Sub、缓存、限流）/ Nginx / Docker Compose / GitHub Actions
 - P2 课题：WebSocket、拆 realtime 服务、Kafka、Elasticsearch、RabbitMQ
-- 本机环境：Windows + Docker Desktop；Docker 29 / uv 0.10 / Node 22 / Python 3.14（**待降到 3.12**）
+- 本机环境（2026-12-08 已验证）：Windows + Docker Desktop；Docker 29.2 / uv 0.10.9 / Node 22；项目 Python **3.12.13**（由 `.python-version` 锁定，uv 自动安装）；系统另有 Python 3.14，不用于本项目
+- 实际解析版本（`uv.lock`）：fastapi 0.165.2 / starlette 1.10.0 / pydantic 2.14.4 / SQLAlchemy 2.1.10 / asyncpg 0.32.0 / redis 8.2.0 / pytest 9.2.0 / pytest-asyncio 1.5.0 / mypy 2.4.1 / ruff 0.17.6
+- 环境提示：uv 缓存（C:）与项目（D:）跨盘，硬链接失败会回退整包复制——只影响安装速度，不影响正确性；想静音设 `UV_LINK_MODE=copy`
 - 前端：React 18 + TS + Vite + TanStack Query（5 个页面，先不做拖拽）
 
 ---
@@ -40,7 +43,7 @@
 
 | 阶段 | 内容 | 状态 | 完成日期 | 证据 |
 |------|------|:----:|---------|------|
-| W0 | 骨架（compose/健康检查/CI） | 未开始 | — | — |
+| W0 | 骨架（compose/健康检查/CI） | 进行中（段1/4） | — | 段1：uv sync 64 包；ruff/mypy/import 全过 |
 | W1 | 认证 + 工作区 | 未开始 | — | — |
 | W2 | 看板任务 + 提交序游标 | 未开始 | — | — |
 | W3 | 通知闭环 | 未开始 | — | — |
@@ -55,6 +58,32 @@
 ---
 
 ## 会话记录
+
+### 2026-12-08｜第 1 次｜W0 段 1：项目骨架与依赖
+
+- 目标：建立唯一的依赖/工具配置来源，让 uv、ruff、mypy 跑起来。
+- 完成：
+  - `pyproject.toml`：13 个运行时依赖 + 6 个开发依赖 + ruff/mypy/pytest 配置 + hatchling 构建；
+  - `.gitignore`（忽略 `.venv` / `.env` / 缓存）、`.gitattributes`（强制 LF）；
+  - 包入口 `src/pulseboard/__init__.py`；
+  - `uv python pin 3.12` → 3.12.13；`uv sync` 安装 64 个包；生成 `uv.lock`。
+- 产出文件：`pyproject.toml`、`.gitignore`、`.gitattributes`、`src/pulseboard/__init__.py`、`.python-version`、`uv.lock`
+- 验证（命令 → 结果）：
+  - `uv sync` → `Resolved 65 packages` / `Installed 64 packages`（CPython 3.12.13，由你执行）
+  - `.venv\Scripts\python.exe -c "import sys, pulseboard; print(sys.version.split()[0], pulseboard.__version__)"` → `3.12.13 0.0.1`
+  - `.venv\Scripts\ruff.exe check .` → `All checks passed!`
+  - `.venv\Scripts\mypy.exe src` → `Success: no issues found in 1 source file`
+  - `git status --short` → 6 个未跟踪项，**没有 `.venv/`**（说明 `.gitignore` 生效）
+  - 说明：我校验时直接调用 `.venv` 内的可执行文件（沙箱里 `uv` 缓存目录不可写），所以 ruff/mypy/import 是我实测的，`uv sync` 是你实测的。
+- 新学 / 修正的认知：
+  - `uv python pin` 把版本写进 `.python-version`，`uv sync` 自动下载解释器——不需要手工装 Python；
+  - 依赖解析是快照，实际版本比计划里写的更新（fastapi 0.165 / SQLAlchemy 2.1 / pytest 9.2），后续要按**实际版本**核对 API；
+  - `.gitignore` 必须在第一次 `uv sync` 之前就位，否则 `.venv` 会污染 `git status`。
+- 遗留问题：
+  - 尚未首次提交（6 个文件未跟踪）；
+  - `pytest-asyncio 1.x` 与 `asyncio_mode=auto` 的兼容性未验证（W1 写异步测试时见分晓）；
+  - SQLAlchemy 2.1 相对 2.0 的差异未核对（W2 建模时验证）。
+- 下次起点：段 2（README + 第一个测试 + pre-commit + CI）。
 
 ### 2026-12-08｜第 0 次｜规划、评审与约定
 
@@ -93,15 +122,21 @@
 | 2026-12-08 | 零 5xx 靠排水脚本，不靠 readiness | 评审第 6 条；Nginx OSS 无主动探测 | 多写一个脚本；`compose up -d` 不算发布 |
 | 2026-12-08 | v1 收敛为 8–10 周核心闭环 | 评审第 7 条 | 砍掉 WS/搜索/拆服务 |
 | 2026-12-08 | 教学方式：AI 分段给正确代码 | 我的学习偏好：先看正确实现再理解 | 我要负责运行、理解、提问，不能只看 |
+| 2026-12-08 | 依赖按需加：`sse-starlette` / `orjson` / `testcontainers` / `types-redis` 暂不装 | 少装一个包，就少一个排查变量 | 用到时 `uv add`，几秒钟 |
 
 ---
 
 ## 待办
 
+- [ ] 首次 git commit（6 个文件待提交）
 - [ ] 确认开发机内存
 - [ ] 确认 v1 8–10 周是否接受
 - [ ] 把评审原文归档到 `docs/reviews/`（面试可讲）
-- [ ] W0 五件事：环境 / compose / 健康检查 / CI / 读参考项目
+- [x] **W0-段1**：项目骨架与依赖（uv 3.12 + ruff/mypy 通过）
+- [ ] **W0-段2**：README + 第一个测试 + pre-commit + CI
+- [ ] **W0-段3**：settings + structlog + `/healthz` `/readyz` `/metrics`
+- [ ] **W0-段4**：compose（pg/redis/nginx）+ 空 api 跑起来
+- [ ] **W0-段5**：读 3 个参考项目，写 `docs/refs.md`
 - [ ] W2 并发测试设计（先写能失败的测试）
 
 ---
@@ -114,6 +149,9 @@
 - SSE 在 Nginx 后的三个必备配置
 - 连接池预算的计算方式
 - `async def` 里什么会阻塞事件循环
+- `pytest-asyncio 1.x` 与 `asyncio_mode=auto` 的行为（W1 验证）
+- SQLAlchemy 2.1 相对 2.0 的变化（W2 验证）
+- uv 的硬链接 / 复制模式（跨盘缓存）
 
 ---
 
@@ -121,6 +159,7 @@
 
 | 证据 | 文件 | 状态 |
 |------|------|------|
+| W0 骨架就绪 | `pyproject.toml` + `uv.lock` | **已完成（段1）** |
 | E1 通知不丢/重复无副作用 | `docs/benchmarks.md` | 未开始 |
 | E2 断线回放不跳号 | `tests/` + `docs/benchmarks.md` | 未开始 |
 | E3 loop lag 对比 | `docs/benchmarks.md` | 未开始 |
