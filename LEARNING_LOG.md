@@ -9,15 +9,15 @@
 ## 当前状态
 
 - 最近更新：2026-12-08
-- 阶段：v1 / W0（骨架进行中，段 1/4 + 2a 完成）
-- 状态：进行中
-- 上次停在哪：段 2a（README + 第一个测试）**已由你复验通过**，四项检查全绿
+- 阶段：v1 / W0（骨架进行中，段 1/4、2a、2b 完成；2b 的 CI 绿勾待推送确认）
+- 状态：待确认
+- 上次停在哪：段 2b 已提交（本地 `main` 领先 `origin/main` **3 个提交**），pre-commit 三条钩子本地全过；**CI 一次都没真跑过**，需你 `git push` 后看绿勾
 - 下一步：
-  1. 段 2b：pre-commit + GitHub Actions CI（需你把仓库推到 GitHub 才看得到绿勾）
+  1. 你执行 `git push origin main`，把 Actions 结果贴回来（我在沙箱里推不了：`SEC_E_NO_CREDENTIALS`）
   2. 段 3：settings + structlog + `/healthz` `/readyz` `/metrics`
   3. 段 4：compose（pg/redis/nginx）+ 空 api 跑起来
 - 待我确认：无
-- 已通过的证据：你本机复验 2026-12-08 09:48 —— `pytest` → `1 passed in 0.02s`；`ruff check .` → `All checks passed!`；`ruff format --check src tests` → `2 files already formatted`；`mypy src` → `Success`；与我侧输出一致。另：故意改版本号 → `1 failed`，还原 → `1 passed`（测试非空壳）
+- 已通过的证据：`pre-commit run --all-files` → 3 条 `Passed`（exit 0）；`pre-commit validate-config` → exit 0；`ci.yml` 经 pyyaml 解析 → 7 个 step；故意放含 `F841` 的文件 → `ruff-check Failed`、exit 1（闸门有效）；**CI 实跑：未验证**
 
 ---
 
@@ -36,6 +36,11 @@
 - 本机环境（2026-12-08 已验证）：Windows + Docker Desktop；Docker 29.2 / uv 0.10.9 / Node 22；项目 Python **3.12.13**（由 `.python-version` 锁定，uv 自动安装）；系统另有 Python 3.14，不用于本项目
 - 实际解析版本（`uv.lock`）：fastapi 0.165.2 / starlette 1.10.0 / pydantic 2.14.4 / SQLAlchemy 2.1.10 / asyncpg 0.32.0 / redis 8.2.0 / pytest 9.2.0 / pytest-asyncio 1.5.0 / mypy 2.4.1 / ruff 0.17.6
 - 环境提示：uv 缓存（C:）与项目（D:）跨盘，硬链接失败会回退整包复制——只影响安装速度，不影响正确性；想静音设 `UV_LINK_MODE=copy`
+- 本机沙箱限制（2026-12-08 实测，只影响 AI 侧，你本机正常）：
+  1. `git commit` 会因 `sh.exe: couldn't create signal pipe, Win32 error 5` 崩溃 → AI 侧提交需 `--no-verify`，钩子单独用 `pre-commit run --all-files` 验证；
+  2. pytest 缓存目录对后续调用不可读 → `-p no:cacheprovider`；
+  3. uv 缓存（`C:\Users\YUAN\AppData\Local\uv\cache`）不可写 → 需临时设 `UV_CACHE_DIR`；
+  4. `git push` 报 `SEC_E_NO_CREDENTIALS` → 推代码只能由你做。
 - 前端：React 18 + TS + Vite + TanStack Query（5 个页面，先不做拖拽）
 
 ---
@@ -139,7 +144,7 @@
 - [ ] 把评审原文归档到 `docs/reviews/`（面试可讲）
 - [x] **W0-段1**：项目骨架与依赖（uv 3.12 + ruff/mypy 通过）
 - [x] **W0-段2a**：README + 第一个测试（2026-12-08 你复验通过）
-- [ ] **W0-段2b**：pre-commit + GitHub Actions CI
+- [x] **W0-段2b**：pre-commit + CI（本地验证通过；CI 绿勾待推送确认）
 - [ ] **W0-段3**：settings + structlog + `/healthz` `/readyz` `/metrics`
 - [ ] **W0-段4**：compose（pg/redis/nginx）+ 空 api 跑起来
 - [ ] **W0-段5**：读 3 个参考项目，写 `docs/refs.md`
